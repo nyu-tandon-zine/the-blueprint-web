@@ -89,3 +89,10 @@ export interface WorkAudioFile {
   position: number
   created_at: string
 }
+
+export type TreeNode = {
+     name: string;
+     type: string;
+     children?: TreeNode[];
+     work?: Work;
+};
