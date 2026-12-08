@@ -2,6 +2,7 @@ import type { Work } from '@/types'
 import Byline from '@/components/Byline'
 import { sortedCredits } from '@/lib/credits'
 import Link from 'next/link'
+import { issuePath } from '@/lib/issue-paths'
 import Image from 'next/image'
 
 export default function VisualArtViewer({ work }: { work: Work }) {
@@ -11,7 +12,7 @@ export default function VisualArtViewer({ work }: { work: Work }) {
     <main className="max-w-4xl mx-auto px-5 sm:px-8 py-10 w-full">
       {/* Back link */}
       <Link
-        href="/"
+        href={issuePath(work.issue)}
         className="inline-block text-gray-500 hover:text-white mb-8 transition-colors"
         aria-label="Back to homepage"
       >

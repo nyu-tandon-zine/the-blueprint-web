@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import { supabase } from '@/lib/supabase'   // ← uncomment with the working version below
-import type { Issue } from '@/types'
+import { getPastIssues } from '@/lib/issues'
 import ArchiveView from '@/components/ArchiveView'
 
 export const dynamic = 'force-dynamic'
@@ -9,26 +8,7 @@ export const metadata: Metadata = {
   title: 'Archive — The Blueprint',
 }
 
-// ----------------------------------------------------------------
-// WORKING VERSION (real Supabase data), commented out while designing.
-// To restore: uncomment this block + the supabase import above,
-// then delete the MOCK VERSION below.
-// ----------------------------------------------------------------
-async function getPastIssues(): Promise<Issue[]> {
-  const { data, error } = await supabase
-    .from('issues')
-    .select('id, title, semester, published_at, is_current, cover_image_url')
-    .eq('is_current', false)
-    .lte('published_at', new Date().toISOString())
-    .order('published_at', {ascending: false})
-
-  if (error) {
-    console.error('Error fetching past issues:', error)
-    return []
-  }
-  return data as Issue[]
-}
-
+// Past issues come from lib/issues.ts (published, not current, newest first).
 export default async function ArchivePage() {
   const issues = await getPastIssues()   // ← the data. Keep this.
   return <ArchiveView issues={issues} columns={3} />
@@ -37,6 +17,7 @@ export default async function ArchivePage() {
 
 // ----------------------------------------------------------------
 // MOCK VERSION: fake past issues for designing the layout.
+// (To use: add `import type { Issue } from '@/types'` and a slug to each.)
 // cover_image_url is null, so each card shows a blank white 8.5×11 mockup.
 // ----------------------------------------------------------------
 // const MOCK_ISSUES: Issue[] = [
