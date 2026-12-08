@@ -2,6 +2,7 @@ import type { Work } from '@/types'
 import Byline from '@/components/Byline'
 import { sortedCredits } from '@/lib/credits'
 import Link from 'next/link'
+import { issuePath } from '@/lib/issue-paths'
 
 // Renders a line of text, converting *italic* spans to <em> tags
 function renderLine(line: string, lineIndex: number) {
@@ -40,7 +41,7 @@ export default function PoetryViewer({ work }: { work: Work }) {
       {/* ── Top bar ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px' }}>
         <Link
-          href="/"
+          href={issuePath(work.issue)}
           style={{
             color: 'rgba(255,255,255,0.6)',
             textDecoration: 'none',

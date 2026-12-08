@@ -5,6 +5,8 @@ import Link from 'next/link'
 import type { Work, Issue } from '@/types'
 import { sortedCredits, creditNames } from '@/lib/credits'
 import { SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
+import { issueReadPath } from '@/lib/issue-paths'
+import PreviewBanner from '@/components/PreviewBanner'
 
 type Tab = 'Visual' | 'Written' | 'Research' | 'Other'
 
@@ -20,9 +22,10 @@ const TAB_MEDIA_TYPES: Record<Tab, string[]> = {
 interface Props {
   issue: Issue
   works: Work[]
+  preview?: boolean   // staff viewing an unpublished issue
 }
 
-export default function HomepageClient({ issue, works }: Props) {
+export default function HomepageClient({ issue, works, preview = false }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>('Written')
 
   const tabWorks = works.filter((w) =>
@@ -35,6 +38,7 @@ export default function HomepageClient({ issue, works }: Props) {
 
   return (
     <div style={{ background: '#0a0a0a', minHeight: '100vh', color: '#fff', fontFamily: "'Motiva Sans', sans-serif" }}>
+      {preview && <PreviewBanner issue={issue} />}
 
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
       <div style={{
@@ -84,7 +88,8 @@ export default function HomepageClient({ issue, works }: Props) {
           </div>
 
           {/* Submissions CTA */}
-          {SUBMISSIONS_OPEN && (
+          {/* Only the live issue asks for submissions */}
+          {SUBMISSIONS_OPEN && issue.is_current && (
             <a
               href={SUBMISSION_FORM_URL}
               target="_blank"
@@ -119,13 +124,21 @@ export default function HomepageClient({ issue, works }: Props) {
 
       {/* Flipbook + contributors links */}
       <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 10, padding: '12px 32px 0' }}>
-        <Link href="/read" style={pillLinkStyle}>
+        <Link href={issueReadPath(issue)} style={pillLinkStyle}>
           <span style={{ fontSize: 15 }}>⧉</span> Flipbook Mode
         </Link>
         <Link href="/contributors" style={pillLinkStyle}>
           Contributors
         </Link>
       </div>
+
+      {/* Past issues point back to the live one */}
+      {!issue.is_current && !preview && (
+        <p style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'rgba(255,255,255,0.4)', fontFamily: 'sans-serif', letterSpacing: '0.04em' }}>
+          You&apos;re viewing a past issue ·{' '}
+          <Link href="/" style={{ color: 'rgba(255,255,255,0.75)' }}>See the current issue →</Link>
+        </p>
+      )}
 
       {/* ── Tab bar ──────────────────────────────────────────────────────── */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: 4, padding: '28px 32px 0' }}>

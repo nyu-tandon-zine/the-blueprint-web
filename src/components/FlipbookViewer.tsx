@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Page, Issue, Work } from '@/types'
+import { issuePath } from '@/lib/issue-paths'
 
 interface Props {
   pages: Page[]
@@ -98,7 +99,7 @@ export default function FlipbookViewer({ pages, issue, works }: Props) {
         }}>
           {issue.semester.toUpperCase()}
         </p>
-        <Link href="/" style={{
+        <Link href={issuePath(issue)} style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,

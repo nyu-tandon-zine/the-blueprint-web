@@ -24,7 +24,7 @@ export default function ArchiveView({ issues, columns = 3 }: Props) {
             <li key={issue.id} className={styles.card}>
               <Corners />
 
-              <Link href={`/archive/${issue.id}`} className={styles.link}>
+              <Link href={`/issues/${issue.slug}`} className={styles.link}>
                 <span className={styles.index}>
                   {String(issues.length - i).padStart(2, '0')}
                 </span>
