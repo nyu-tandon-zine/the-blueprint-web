@@ -2,13 +2,16 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import type { Work, Issue } from '@/types'
 import { sortedCredits, creditNames } from '@/lib/credits'
 import { SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
+import VisualGallery from '@/components/VisualGallery'
 
 type Tab = 'Visual' | 'Written' | 'Research' | 'Other'
 
 const TABS: Tab[] = ['Visual', 'Written', 'Research', 'Other']
+const DEFAULT_TAB: Tab = 'Written'
 
 const TAB_MEDIA_TYPES: Record<Tab, string[]> = {
   Visual: ['visual-art', 'film'],
@@ -23,7 +26,21 @@ interface Props {
 }
 
 export default function HomepageClient({ issue, works }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>('Written')
+  // The open tab is mirrored in the URL (?tab=visual) so that coming Back
+  // from a work, or opening a shared link, lands on the same tab.
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState<Tab>(
+    () => TABS.find((tab) => tab.toLowerCase() === searchParams.get('tab')) ?? DEFAULT_TAB
+  )
+
+  const selectTab = (tab: Tab) => {
+    setActiveTab(tab)
+    const params = new URLSearchParams(window.location.search)
+    if (tab === DEFAULT_TAB) params.delete('tab')
+    else params.set('tab', tab.toLowerCase())
+    const query = params.toString()
+    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname)
+  }
 
   const tabWorks = works.filter((w) =>
     TAB_MEDIA_TYPES[activeTab].includes(w.media_type)
@@ -128,13 +145,14 @@ export default function HomepageClient({ issue, works }: Props) {
       </div>
 
       {/* ── Tab bar ──────────────────────────────────────────────────────── */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 4, padding: '28px 32px 0' }}>
+      {/* Padding scales down on phones so all four tabs fit on one line. */}
+      <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 4, padding: '28px 16px 0' }}>
         {TABS.map((tab) => (
           <button
             key={tab}
-            onClick={() => setActiveTab(tab)}
+            onClick={() => selectTab(tab)}
             style={{
-              padding: '9px 28px',
+              padding: '9px clamp(9px, 3.6vw, 28px)',
               borderRadius: 999,
               fontSize: 15,
               fontWeight: 500,
@@ -157,6 +175,9 @@ export default function HomepageClient({ issue, works }: Props) {
           <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.25)', fontFamily: 'sans-serif', fontSize: 14, padding: '32px 0' }}>
             No {activeTab.toLowerCase()} works published yet.
           </p>
+        ) : activeTab === 'Visual' ? (
+          // Visual works are shown, not listed: artwork previews + film reel.
+          <VisualGallery works={tabWorks} />
         ) : (
           <div style={{ maxWidth: 820, margin: '0 auto' }}>
             {tabWorks.map((work) => (
