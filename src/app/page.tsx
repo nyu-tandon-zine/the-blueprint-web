@@ -3,6 +3,35 @@ import { getCurrentIssue, getWorksForIssue } from '@/lib/issues'
 
 export const dynamic = 'force-dynamic'
 
+async function getCurrentIssue(): Promise<Issue | null> {
+  const { data, error } = await supabase
+    .from('issues')
+    .select('*')
+    .eq('is_current', true)
+    .single()
+
+  if (error) {
+    console.error('Error fetching current issue:', error)
+    return null
+  }
+  return data
+}
+
+async function getWorksForIssue(issueId: string): Promise<Work[]> {
+  const { data, error } = await supabase
+    .from('works')
+    // work_images feeds the artwork previews on the Visual tab
+    .select(`*, ${CREDITS_SELECT}, work_images(*)`)
+    .eq('issue_id', issueId)
+    .order('position', { ascending: true })
+
+  if (error) {
+    console.error('Error fetching works:', error)
+    return []
+  }
+  return data as Work[]
+}
+
 export default async function HomePage() {
   const issue = await getCurrentIssue()
 
