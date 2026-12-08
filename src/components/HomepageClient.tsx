@@ -28,7 +28,7 @@ interface Props {
   preview?: boolean   // staff viewing an unpublished issue
 }
 
-export default function HomepageClient({ issue, works }: Props) {
+export default function HomepageClient({ issue, works, preview = false }: Props) {
   // The open tab is mirrored in the URL (?tab=visual) so that coming Back
   // from a work, or opening a shared link, lands on the same tab.
   const searchParams = useSearchParams()
@@ -44,8 +44,6 @@ export default function HomepageClient({ issue, works }: Props) {
     const query = params.toString()
     window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname)
   }
-export default function HomepageClient({ issue, works, preview = false }: Props) {
-  const [activeTab, setActiveTab] = useState<Tab>('Written')
 
   const tabWorks = works.filter((w) =>
     TAB_MEDIA_TYPES[activeTab].includes(w.media_type)

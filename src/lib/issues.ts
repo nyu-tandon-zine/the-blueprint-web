@@ -86,7 +86,8 @@ export async function getPastIssues(): Promise<Issue[]> {
 export async function getWorksForIssue(issueId: string): Promise<Work[]> {
   const { data, error } = await supabase
     .from('works')
-    .select(`*, ${CREDITS_SELECT}`)
+    // work_images feeds the artwork previews on the Visual tab
+    .select(`*, ${CREDITS_SELECT}, work_images(*)`)
     .eq('issue_id', issueId)
     .order('position', { ascending: true })
 
