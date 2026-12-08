@@ -1,7 +1,5 @@
-import { supabase } from '@/lib/supabase'
-import type { Work, Issue } from '@/types'
 import HomepageClient from '@/components/HomepageClient'
-import { CREDITS_SELECT } from '@/lib/credits'
+import { getCurrentIssue, getWorksForIssue } from '@/lib/issues'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,6 +46,5 @@ export default async function HomePage() {
   }
 
   const works = await getWorksForIssue(issue.id)
-
   return <HomepageClient issue={issue} works={works} />
 }
