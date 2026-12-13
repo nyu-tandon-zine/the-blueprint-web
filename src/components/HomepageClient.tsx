@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import type { Work, Issue } from '@/types'
 import { sortedCredits, creditNames } from '@/lib/credits'
-import { SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
+import { DESKTOP_URL, SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
 
 type Tab = 'Visual' | 'Written' | 'Research' | 'Other'
 
@@ -83,7 +83,7 @@ export default function HomepageClient({ issue, works }: Props) {
             An NYU Tandon Zine
           </div>
 
-          {/* Submissions CTA */}
+          {/* Submission CTA */}
           {SUBMISSIONS_OPEN && (
             <a
               href={SUBMISSION_FORM_URL}
@@ -94,6 +94,15 @@ export default function HomepageClient({ issue, works }: Props) {
               SUBMIT YOUR WORK
             </a>
           )}
+
+          <a
+              href={DESKTOP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-cta"
+            >
+              TURN IT ON
+            </a>
         </div>
 
         {/* Animated scroll chevron */}

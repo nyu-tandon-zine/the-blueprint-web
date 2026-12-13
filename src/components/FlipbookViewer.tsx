@@ -98,7 +98,7 @@ export default function FlipbookViewer({ pages, issue, works }: Props) {
         }}>
           {issue.semester.toUpperCase()}
         </p>
-        <Link href="/" style={{
+        <Link href="/issue" style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,

@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 // Below this width (portrait phones) OR below this height (landscape
@@ -12,6 +13,9 @@ import { useEffect, useRef, useState } from 'react'
 // can claim a big share of the available height. Desktop keeps the bar
 // always visible.
 const HIDE_ON_SCROLL_QUERY = '(max-width: 767px), (max-height: 500px)'
+
+// Pages that show no navbar at all. Add a path here to hide it on that page.
+const NO_NAVBAR_PATHS = ['/']
 
 export default function Navbar() {
   const [hidden, setHidden] = useState(false)
@@ -43,6 +47,10 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Checked after the hooks above, which React needs to run on every render.
+  const pathname = usePathname()
+  if (NO_NAVBAR_PATHS.includes(pathname)) return null
+
   return (
     <header
       className="w-full sticky top-0 z-50"
@@ -56,7 +64,7 @@ export default function Navbar() {
       <div className="flex items-center justify-between px-4 sm:px-8 h-16">
 
         {/* Logo + wordmark */}
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}>
+        <Link href="/issue" style={{ display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none' }}>
           <Image
             src="/logo.png"
             alt="The Blueprint"
@@ -78,7 +86,7 @@ export default function Navbar() {
         {/* Nav links */}
         <nav className="flex items-center gap-4 sm:gap-6">
           {[
-            { label: 'Home', href: '/' },
+            { label: 'Home', href: '/issue' },
             { label: 'Archive', href: '/archive' },
             { label: 'About', href: '/about' },
           ].map(({ label, href }) => (
