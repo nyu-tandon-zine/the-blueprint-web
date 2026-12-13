@@ -1,0 +1,488 @@
+/* ----------------------------------------------------------------
+   VisualGallery — artwork previews for the homepage "Visual" tab.
+
+   Two rooms:
+     • Art   — justified rows: every piece at its true proportions, each
+               row stretched to fill the line (see lib/justifiedRows.ts).
+     • Films — a reel of 16:9 screens in cells marked with the Archive
+               page's "+" registration marks.
+   ---------------------------------------------------------------- */
+
+.gallery {
+  --red: #c0392b;
+  --blue: #3a8ec0;
+  --hair: rgba(255, 255, 255, 0.12);
+  --ink: rgba(255, 255, 255, 0.92);
+  --ink-2: rgba(255, 255, 255, 0.62);
+  --ink-3: rgba(255, 255, 255, 0.5);
+  --hover: var(--bp-red-3);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --gap: 24px;          /* between pieces in a row (the component overrides this to match its maths) */
+  --row-gap: 40px;      /* caption → next row */
+  --max-h: 440px;       /* tallest a row may be (also set by the component) */
+  --cell-pad: 14px;     /* film cell padding; the "+" marks sit this far outside each screen */
+  --plus-size: 15px;
+  --plus-color: #8a8a8a; /* solid, like the Archive: overlapping marks must not look brighter */
+
+  max-width: 1200px;
+  margin: 24px auto 0;
+  font-family: var(--font-motiva);
+  -webkit-font-smoothing: antialiased;
+}
+
+.room + .room {
+  margin-top: 64px;
+}
+
+/* ---------- Room header (only shown when there are both art and films) ---------- */
+.roomHead {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 24px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--hair);
+}
+/* the site's short red divider, laid over the start of the hairline */
+.roomHead::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 40px;
+  height: 1px;
+  background: var(--red);
+}
+.roomTitle {
+  margin: 0;
+  font-family: var(--font-new-science);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.roomRange {
+  font-family: var(--font-new-science);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.roomRange i {
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  margin: 0 8px 2px;
+  background: currentColor;
+  opacity: 0.6;
+  vertical-align: middle;
+}
+
+/* ---------- Art: justified rows ----------
+   Every piece carries its aspect ratio as --r (width / height). Within a
+   row, widths are shared in proportion to --r, so every piece in the row
+   resolves to the same height and the row fills the line. The component
+   decides where rows break and inserts a .break between them.            */
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;   /* a row held at --max-h is centred instead of stretched */
+  column-gap: var(--gap);
+  margin: 0 0 calc(var(--row-gap) * -1);
+  padding: 0;
+  list-style: none;
+}
+.item {
+  --r: 0.8;
+  /* ×100: a row whose flex-grow values sum to less than 1 would only take part of the line */
+  flex: calc(var(--r) * 100) 1 0px;
+  max-width: calc(var(--r) * var(--max-h));
+  min-width: 0;
+  margin-bottom: var(--row-gap);
+}
+.break {
+  flex: 0 0 100%;
+  height: 0;
+}
+
+/* ---------- Shared: link, caption ---------- */
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cap {
+  display: block;
+  padding-top: 13px;
+  container-type: inline-size;
+}
+.kick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 20px;
+  font-family: var(--font-new-science);
+  font-size: 10.5px;
+  line-height: 14px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.no {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.genre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #e8604f;
+}
+.count {
+  flex-shrink: 0;
+  color: var(--ink-2);
+}
+.count::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--ink-3);
+}
+/* "View →" / "Watch →", revealed on hover and keyboard focus */
+.go {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding-left: 10px;
+  background: var(--background);
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.3s, transform 0.4s var(--ease);
+}
+/* Narrow captions: the image count drops to its own line rather than squeezing
+   the genre, and the arrow shortens, then goes. */
+@container (max-width: 249px) {
+  .kick { flex-wrap: wrap; row-gap: 2px; }
+  .count { flex-basis: 100%; }
+  .count::before { content: none; }
+  .goWord { display: none; }
+}
+/* With an image count on the line there is only room for the arrow. */
+.kick:has(.count) .goWord { display: none; }
+@container (max-width: 179px) {
+  .kick { padding-right: 0; column-gap: 6px; font-size: 10px; letter-spacing: 1.2px; }
+  .go { display: none; }
+}
+.title {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  transition: color 0.25s;
+}
+.by {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Art frame ---------- */
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--r);
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #101010;
+}
+.img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.9s var(--ease);
+}
+.img[data-loaded='true'] {
+  opacity: 1;
+}
+/* red rule that draws along the foot of the picture on hover / focus */
+.plate::after,
+.screen::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+
+/* A work with several images: two more sheets peek out behind the first. */
+.frame[data-stack='true'] .plate {
+  inset: 0 8px 8px 0;
+}
+.sheet {
+  position: absolute;
+  display: block;
+  background: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.45s var(--ease);
+}
+.sheetNear { inset: 4px; }
+.sheetFar  { inset: 8px 0 0 8px; }
+
+/* No image yet (or it failed to load): a hairline plate with "+" marks. */
+.plate[data-empty='true'] {
+  --m: rgba(255, 255, 255, 0.42);
+  --o: 12px;                       /* inset of the marks from the plate edge */
+  --s: 11px;                       /* mark size */
+  background:
+    linear-gradient(var(--m), var(--m)) var(--o) calc(var(--o) + 5px) / var(--s) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(var(--o) + 5px) var(--o) / 1px var(--s) no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(100% - var(--o)) calc(var(--o) + 5px) / var(--s) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(100% - var(--o) - 5px) var(--o) / 1px var(--s) no-repeat,
+    linear-gradient(var(--m), var(--m)) var(--o) calc(100% - var(--o) - 5px) / var(--s) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(var(--o) + 5px) calc(100% - var(--o)) / 1px var(--s) no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(100% - var(--o)) calc(100% - var(--o) - 5px) / var(--s) 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) calc(100% - var(--o) - 5px) calc(100% - var(--o)) / 1px var(--s) no-repeat,
+    #0d0d0d;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.note {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: calc(100% - 24px);
+  transform: translate(-50%, -50%);
+  font-family: var(--font-new-science);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------- Films: the reel ----------
+   A borderless grid, cells marked only by "+" registration marks at their
+   corners — the Archive page's motif. The marks sit outside the picture,
+   so a black or missing thumbnail still reads as a screen waiting to play. */
+.reel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  /* sideways: so the screens line up with the art above. top: room for the "+" marks. */
+  margin: var(--cell-pad) calc(var(--cell-pad) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 901px) {
+  .reel:has(> .cell:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* one or two films: a narrower, centred reel rather than cells stranded on the left */
+.reel[data-count='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  width: 38%;
+  margin-inline: auto;
+}
+.reel[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 70%;
+  margin-inline: auto;
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .reel[data-count='1'] { width: 56%; }
+  .reel[data-count='2'] { width: auto; margin-inline: calc(var(--cell-pad) * -1); }
+}
+
+.cell {
+  position: relative;
+  padding: var(--cell-pad) var(--cell-pad) 20px;
+}
+/* Four "+" marks, one on each corner of the cell. The box reaches 1px further
+   right and down so a mark lands on exactly the same pixels as the matching
+   mark of the neighbouring cell. */
+.cell::before {
+  --h: calc((var(--plus-size) - 1px) / 2);
+  content: '';
+  position: absolute;
+  inset: calc(var(--h) * -1) calc(var(--h) * -1 - 1px) calc(var(--h) * -1 - 1px) calc(var(--h) * -1);
+  pointer-events: none;
+  background:
+    linear-gradient(var(--plus-color), var(--plus-color)) 0 var(--h) / var(--plus-size) 1px no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) var(--h) 0 / 1px var(--plus-size) no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) 100% var(--h) / var(--plus-size) 1px no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) calc(100% - var(--h)) 0 / 1px var(--plus-size) no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) 0 calc(100% - var(--h)) / var(--plus-size) 1px no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) var(--h) 100% / 1px var(--plus-size) no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) 100% calc(100% - var(--h)) / var(--plus-size) 1px no-repeat,
+    linear-gradient(var(--plus-color), var(--plus-color)) calc(100% - var(--h)) 100% / 1px var(--plus-size) no-repeat;
+}
+
+.screen {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #050505;
+}
+/* hairline edge, above the picture */
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+/* `cover` hides YouTube's letterbox bars; the slight overscale trims the soft edge they leave */
+.thumb {
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.5s ease, transform 0.9s var(--ease);
+}
+.thumb[data-loaded='true'] {
+  opacity: 1;
+}
+/* play mark, tucked in the corner so it never sits on the picture's subject */
+.play {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(10, 10, 10, 0.55);
+  transition: background 0.3s, border-color 0.3s;
+}
+.play svg {
+  display: block;
+  width: 10px;
+  height: 11px;
+  margin-left: 2px;
+  fill: #fff;
+}
+
+/* ---------- Hover / focus (adds to the caption; never the only way to read it) ---------- */
+@media (hover: hover) {
+  .link:hover .img { transform: scale(1.04); }
+  .link:hover .thumb { transform: scale(1.07); }
+  .link:hover .plate::after,
+  .link:hover .screen::after { transform: scaleX(1); }
+  .link:hover .title { color: var(--hover); }
+  .link:hover .go { opacity: 1; transform: none; }
+  .link:hover .sheetNear { transform: translate(1px, 1px); }
+  .link:hover .sheetFar { transform: translate(2px, 2px); }
+  .link:hover .play { background: var(--red); border-color: var(--red); }
+}
+.link:focus-visible .plate,
+.link:focus-visible .screen {
+  outline: 2px solid var(--bp-blue-3);
+  outline-offset: 4px;
+}
+.link:focus-visible .plate::after,
+.link:focus-visible .screen::after { transform: scaleX(1); }
+.link:focus-visible .title { color: var(--hover); }
+.link:focus-visible .go { opacity: 1; transform: none; }
+
+/* ---------- Arrival: one quiet fade once the layout is known ---------- */
+.item,
+.cell {
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(min(var(--i, 0), 14) * 45ms);
+}
+.gallery[data-ready='false'] .item,
+.gallery[data-ready='false'] .cell {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: none;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .gallery { --row-gap: 36px; --cell-pad: 12px; }
+  .room + .room { margin-top: 56px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 600px) {
+  .gallery {
+    --row-gap: 28px;
+    margin-inline: -12px;          /* the page pads 32px; a gallery wants a little more room */
+  }
+  .room + .room { margin-top: 48px; }
+  .roomHead { margin-bottom: 20px; }
+  .cap { padding-top: 10px; }
+  .title { margin-top: 4px; font-size: 14px; }
+  .by { font-size: 12.5px; }
+  .kick { padding-right: 0; font-size: 10px; letter-spacing: 1.4px; }
+  .go { display: none; }
+  .frame[data-stack='true'] .plate { inset: 0 6px 6px 0; }
+  .sheetNear { inset: 3px; }
+  .sheetFar { inset: 6px 0 0 6px; }
+
+  /* the reel becomes a programme list: small screen left, credits right */
+  .reel,
+  .reel[data-count='1'],
+  .reel[data-count='2'] {
+    grid-template-columns: minmax(0, 1fr);
+    width: auto;
+    margin: 0;
+  }
+  .cell { padding: 0; }
+  .cell::before { content: none; }
+  .cell + .cell { border-top: 0.5px solid rgba(255, 255, 255, 0.1); }
+  .cell .link {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+  }
+  .cell:first-child .link { padding-top: 0; }
+  .cell:last-child .link { padding-bottom: 0; }
+  .cell .cap { padding-top: 0; }
+  .play { left: 8px; bottom: 8px; width: 28px; height: 28px; }
+  .play svg { width: 8px; height: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery *,
+  .gallery *::before,
+  .gallery *::after {
+    transition: none !important;
+  }
+  .gallery[data-ready='false'] .item,
+  .gallery[data-ready='false'] .cell { transform: none; }
+  .link:hover .img { transform: none; }
+  .link:hover .thumb { transform: scale(1.03); }
+}
