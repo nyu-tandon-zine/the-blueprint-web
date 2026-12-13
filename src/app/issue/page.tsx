@@ -1,38 +1,10 @@
-import { supabase } from '@/lib/supabase'
-import type { Work, Issue } from '@/types'
 import HomepageClient from '@/components/HomepageClient'
-import { CREDITS_SELECT } from '@/lib/credits'
+import { getCurrentIssue, getWorksForIssue } from '@/lib/issues'
 
 export const dynamic = 'force-dynamic'
 
-async function getCurrentIssue(): Promise<Issue | null> {
-  const { data, error } = await supabase
-    .from('issues')
-    .select('*')
-    .eq('is_current', true)
-    .single()
-
-  if (error) {
-    console.error('Error fetching current issue:', error)
-    return null
-  }
-  return data
-}
-
-async function getWorksForIssue(issueId: string): Promise<Work[]> {
-  const { data, error } = await supabase
-    .from('works')
-    .select(`*, ${CREDITS_SELECT}`)
-    .eq('issue_id', issueId)
-    .order('position', { ascending: true })
-
-  if (error) {
-    console.error('Error fetching works:', error)
-    return []
-  }
-  return data as Work[]
-}
-
+// The regular issue page (what used to be the homepage). The landing page at
+// `/` is now the entrance; this is where the desktop's logo leads.
 export default async function IssuePage() {
   const issue = await getCurrentIssue()
 
@@ -47,6 +19,5 @@ export default async function IssuePage() {
   }
 
   const works = await getWorksForIssue(issue.id)
-
   return <HomepageClient issue={issue} works={works} />
 }

@@ -5,7 +5,10 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { Work, Issue } from '@/types'
 import { sortedCredits, creditNames } from '@/lib/credits'
-import { DESKTOP_URL, SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
+import { SUBMISSION_FORM_URL, SUBMISSIONS_OPEN } from '@/lib/links'
+import VisualGallery from '@/components/VisualGallery'
+import { issueReadPath } from '@/lib/issue-paths'
+import PreviewBanner from '@/components/PreviewBanner'
 
 type Tab = 'Visual' | 'Written' | 'Research' | 'Other'
 
@@ -101,8 +104,9 @@ export default function HomepageClient({ issue, works, preview = false }: Props)
             An NYU Tandon Zine
           </div>
 
-          {/* Submission CTA */}
-          {SUBMISSIONS_OPEN && (
+          {/* Submissions CTA */}
+          {/* Only the live issue asks for submissions */}
+          {SUBMISSIONS_OPEN && issue.is_current && (
             <a
               href={SUBMISSION_FORM_URL}
               target="_blank"
@@ -113,14 +117,9 @@ export default function HomepageClient({ issue, works, preview = false }: Props)
             </a>
           )}
 
-          <a
-              href={DESKTOP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hero-cta"
-            >
-              TURN IT ON
-            </a>
+          <Link href="/desktop" className="hero-cta">
+            TURN IT ON
+          </Link>
         </div>
 
         {/* Animated scroll chevron */}
