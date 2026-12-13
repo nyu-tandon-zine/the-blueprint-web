@@ -8,7 +8,7 @@ export default function GameViewer({ work }: { work: Work }) {
   return (
     <main className="max-w-3xl mx-auto px-5 sm:px-8 py-10 w-full">
       <Link
-        href={issuePath(work.issue)}
+        href="/issue"
         className="inline-block text-gray-500 hover:text-white mb-8 transition-colors"
         aria-label="Back to homepage"
       >

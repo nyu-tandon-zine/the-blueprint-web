@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>clicker</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1747; color: #fffaf0; font-family: monospace; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #hud { position: absolute; top: 10px; left: 12px; font-size: 18px; }
+</style>
+</head>
+<body>
+<div id="hud">score: 0 — click the dots</div>
+<canvas id="c"></canvas>
+<script>
+  // Placeholder game: replace this folder with a real HTML5 export.
+  const c = document.getElementById("c"), ctx = c.getContext("2d"), hud = document.getElementById("hud");
+  let score = 0, dot;
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  function spawn() { dot = { x: 40 + Math.random() * (c.width - 80), y: 60 + Math.random() * (c.height - 100), r: 22, t: 0 }; }
+  addEventListener("resize", resize); resize(); spawn();
+  c.addEventListener("pointerdown", e => {
+    if (Math.hypot(e.offsetX - dot.x, e.offsetY - dot.y) < dot.r + 6) { score++; hud.textContent = "score: " + score; spawn(); }
+  });
+  (function loop() {
+    dot.t += 0.05;
+    ctx.fillStyle = "#1d1747"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#ff5c8a"; ctx.beginPath(); ctx.arc(dot.x, dot.y, dot.r + Math.sin(dot.t) * 4, 0, 7); ctx.fill();
+    requestAnimationFrame(loop);
+  })();
+</script>
+</body>
+</html>

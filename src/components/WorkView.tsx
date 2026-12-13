@@ -57,7 +57,7 @@ export default function WorkView({
             }}
           >
             <Link
-              href={backHref}
+              href="/issue"
               style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: 13, fontFamily: 'sans-serif', letterSpacing: 1 }}
             >
               ← Back

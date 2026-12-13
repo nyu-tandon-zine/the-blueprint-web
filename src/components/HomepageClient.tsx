@@ -116,6 +116,10 @@ export default function HomepageClient({ issue, works, preview = false }: Props)
               SUBMIT YOUR WORK
             </a>
           )}
+
+          <Link href="/desktop" className="hero-cta">
+            TURN IT ON
+          </Link>
         </div>
 
         {/* Animated scroll chevron */}

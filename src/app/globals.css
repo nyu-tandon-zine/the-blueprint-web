@@ -202,3 +202,45 @@ body {
 .work-row:hover {
   background: rgba(192, 57, 43, 0.08);
 }
+
+/* ── Entrance "TURN IT ON" power-on transition ───────────────────────────── */
+/* Old-TV switch-on: the button flickers, a bright line stretches across the
+   screen, opens to fill it, and the white flash fades into the desktop
+   wallpaper. Used by src/components/Entrance.tsx. */
+
+@keyframes powerBtnFlicker {
+  0% { opacity: 1; }
+  100%   { opacity: 0; }
+}
+
+@keyframes powerScreenOpen {
+  0% {opacity: 0}
+  100% {opacity: 1}
+}
+
+@keyframes powerFlashFade {
+  0%, 60% { opacity: 1; }
+  100%    { opacity: 0; }
+}
+
+.power-btn-flicker {
+  animation: powerBtnFlicker 0.3s steps(6) both;
+}
+
+.power-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  /* Same wallpaper as the desktop, so the hand-off is seamless. */
+  background: linear-gradient(125deg, #8A0A1E 0%, #4A0A2C 35%, #140A30 65%, #050A24 100%);
+  animation: powerScreenOpen 1s cubic-bezier(0.7, 0, 0.3, 1) 0.3s both;
+}
+
+.power-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  box-shadow: 0 0 40px 10px #fff;
+  animation: powerFlashFade 1s ease-out 1s both;
+}

@@ -28,7 +28,7 @@ export default function AudioViewer({ work }: { work: Work }) {
     <main className="max-w-3xl mx-auto px-5 sm:px-8 py-10 w-full">
       {/* Back link */}
       <Link
-        href={issuePath(work.issue)}
+        href="/issue"
         className="inline-block text-gray-500 hover:text-white mb-8 transition-colors"
         aria-label="Back to homepage"
       >

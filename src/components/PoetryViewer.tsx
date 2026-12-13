@@ -41,7 +41,7 @@ export default function PoetryViewer({ work }: { work: Work }) {
       {/* ── Top bar ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px' }}>
         <Link
-          href={issuePath(work.issue)}
+          href="/issue"
           style={{
             color: 'rgba(255,255,255,0.6)',
             textDecoration: 'none',
