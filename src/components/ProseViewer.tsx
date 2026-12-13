@@ -5,6 +5,7 @@ import type { Work } from '@/types'
 import Byline from '@/components/Byline'
 import { sortedCredits } from '@/lib/credits'
 import Link from 'next/link'
+import { issuePath } from '@/lib/issue-paths'
 
 export default function ProseViewer({ work }: { work: Work }) {
   const date = work.created_at

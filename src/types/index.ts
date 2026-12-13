@@ -9,6 +9,7 @@ export type Genre = string
 export interface Issue {
   id: string
   title: string           // e.g. "2026 Spring Issue"
+  slug: string            // URL handle: /issues/<slug>. Set by a DB trigger on insert; never changes.
   semester: string        // e.g. "Spring 2026"
   published_at: string    // ISO date string
   is_current: boolean     // true for the issue shown on the homepage

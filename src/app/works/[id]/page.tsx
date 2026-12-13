@@ -13,6 +13,7 @@ import GameViewer from '@/components/GameViewer'
 import WorkView from '@/components/WorkView'
 import Byline from '@/components/Byline'
 import { CREDITS_SELECT, sortedCredits } from '@/lib/credits'
+import { issuePath } from '@/lib/issue-paths'
 import { toFrameData } from '@/custom-pages/frame-data'
 import { hasCustomPage, customPageDefaultView, customPagePath } from '@/custom-pages/registry'
 
@@ -82,6 +83,7 @@ export default async function WorkPage({
       customSrc={customPagePath(work.id)}
       frameData={toFrameData(work)}
       byline={<Byline credits={sortedCredits(work)} />}
+      backHref={issuePath(work.issue)}
       defaultSlot={<DefaultViewer work={work} />}
     />
   )

@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Page, Issue, Work } from '@/types'
+import { issuePath } from '@/lib/issue-paths'
 
 interface Props {
   pages: Page[]

@@ -2,6 +2,7 @@ import type { Work } from '@/types'
 import Byline from '@/components/Byline'
 import { sortedCredits } from '@/lib/credits'
 import Link from 'next/link'
+import { issuePath } from '@/lib/issue-paths'
 
 // Renders a line of text, converting *italic* spans to <em> tags
 function renderLine(line: string, lineIndex: number) {

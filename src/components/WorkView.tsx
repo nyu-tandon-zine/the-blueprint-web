@@ -24,6 +24,7 @@ export default function WorkView({
   customSrc,
   frameData,
   byline,
+  backHref = '/',
   defaultSlot,
 }: {
   hasCustom: boolean
@@ -31,6 +32,7 @@ export default function WorkView({
   customSrc: string
   frameData: CustomFrameData
   byline?: React.ReactNode   // linked author names, rendered on the server
+  backHref?: string          // the work's issue page
   defaultSlot: React.ReactNode
 }) {
   const [view, setView] = useState<View>(hasCustom ? initialView : 'default')

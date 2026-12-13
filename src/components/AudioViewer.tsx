@@ -4,6 +4,7 @@ import type { Work } from '@/types'
 import Byline from '@/components/Byline'
 import { sortedCredits, creditNames } from '@/lib/credits'
 import Link from 'next/link'
+import { issuePath } from '@/lib/issue-paths'
 import AudioPlayer from './AudioPlayer/Player'
 
 export default function AudioViewer({ work }: { work: Work }) {
